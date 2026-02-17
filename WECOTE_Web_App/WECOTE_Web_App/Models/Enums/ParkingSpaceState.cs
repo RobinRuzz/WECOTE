@@ -1,0 +1,9 @@
+﻿namespace WECOTE_Web_App.Models.Enums
+{
+    public enum ParkingSpaceState
+    {
+        Free,
+        Occupied,
+        Reserved
+    }
+}
