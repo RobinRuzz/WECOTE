@@ -1,0 +1,14 @@
+﻿@model List<ParkingGarageModel>
+@foreach (ParkingGarageModel parkingGarageModel in Model)
+{
+    <div style="margin-bottom: 10px; border-bottom: 1px solid #ccc; padding: 5px;">
+        <strong>@parkingGarageModel.Name</strong>
+
+        <a asp-controller="ParkingSpace"
+           asp-action="Index"
+           asp-route-garageId="@parkingGarageModel.Id"
+           class="btn btn-primary btn-sm" style="margin-left: 10px;">
+            Parkplätze anzeigen
+        </a>
+    </div>
+}

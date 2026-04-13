@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using WECOTE_Web_App.Attributes;
+using WECOTE_Web_App.Data;
 using WECOTE_Web_App.Models;
 
 namespace WECOTE_Web_App.Controllers

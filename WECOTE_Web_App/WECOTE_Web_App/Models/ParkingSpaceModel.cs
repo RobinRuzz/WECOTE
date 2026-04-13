@@ -16,5 +16,9 @@ namespace WECOTE_Web_App.Models
 
         public bool IsSmallSpace { get; set; }
 
+        public Guid ParkingGarageId { get; set; }
+
+        public ParkingGarageModel ParkingGarage { get; set; } = null!;
+
     }
 }

@@ -224,6 +224,21 @@ namespace WECOTE_Web_App.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("WECOTE_Web_App.Models.ParkingGarageModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ParkingGarages");
+                });
+
             modelBuilder.Entity("WECOTE_Web_App.Models.ParkingSpaceModel", b =>
                 {
                     b.Property<Guid>("Id")
@@ -239,6 +254,9 @@ namespace WECOTE_Web_App.Data.Migrations
                     b.Property<bool>("IsSmallSpace")
                         .HasColumnType("bit");
 
+                    b.Property<Guid>("ParkingGarageId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("ParkingSpaceNumber")
                         .HasColumnType("int");
 
@@ -246,6 +264,8 @@ namespace WECOTE_Web_App.Data.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ParkingGarageId");
 
                     b.ToTable("ParkingSpaces");
                 });
@@ -299,6 +319,22 @@ namespace WECOTE_Web_App.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("WECOTE_Web_App.Models.ParkingSpaceModel", b =>
+                {
+                    b.HasOne("WECOTE_Web_App.Models.ParkingGarageModel", "ParkingGarage")
+                        .WithMany("ParkingSpaces")
+                        .HasForeignKey("ParkingGarageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ParkingGarage");
+                });
+
+            modelBuilder.Entity("WECOTE_Web_App.Models.ParkingGarageModel", b =>
+                {
+                    b.Navigation("ParkingSpaces");
                 });
 #pragma warning restore 612, 618
         }
