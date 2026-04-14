@@ -1,4 +1,6 @@
-﻿namespace WECOTE_Web_App.Models
+﻿using WECOTE_Web_App.BuisnessLogic.Models.ParkingSpace;
+
+namespace WECOTE_Web_App.BuisnessLogic.Models.ParkingGarage
 {
     public class ParkingGarageModel
     {

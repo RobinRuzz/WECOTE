@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using WECOTE_Web_App.Data;
 using Microsoft.AspNetCore.Builder;
 using NSwag.AspNetCore;
 using Microsoft.Extensions.DependencyInjection;
-
+using BuisnessLogic.Services;
+using BuisnessLogic.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,7 +18,9 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 
-builder.Services.AddControllersWithViews();
+// Registriere den Service so er per DI verfügbar ist
+builder.Services.AddScoped<ParkingGarageService>();
+builder.Services.AddScoped<ParkingSpaceService>();
 
 // Swagger / OpenAPI
 builder.Services.AddEndpointsApiExplorer();

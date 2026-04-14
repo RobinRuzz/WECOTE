@@ -1,7 +1,7 @@
 ﻿namespace WECOTE_Web_App.Extensions
 {
     using System.Security.Claims;
-    using WECOTE_Web_App.Models.Enums;
+    using WECOTE_Web_App.BuisnessLogic.Models.Enums;
 
     public static class ClaimsPrincipalExtensions
     {

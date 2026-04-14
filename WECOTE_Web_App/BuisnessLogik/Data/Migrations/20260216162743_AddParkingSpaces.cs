@@ -1,10 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore.Migrations;
 using System;
-using WECOTE_Web_App.Models.Enums;
+using WECOTE_Web_App.BuisnessLogic.Models.Enums;
 
 #nullable disable
 
-namespace WECOTE_Web_App.Data.Migrations
+namespace BuisnessLogic.Data.Migrations
 {
     /// <inheritdoc />
     public partial class AddParkingSpaces : Migration

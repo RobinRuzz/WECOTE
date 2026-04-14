@@ -1,8 +1,9 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using WECOTE_Web_App.Models;
+using WECOTE_Web_App.BuisnessLogic.Models.ParkingGarage;
+using WECOTE_Web_App.BuisnessLogic.Models.ParkingSpace;
 
-namespace WECOTE_Web_App.Data
+namespace BuisnessLogic.Data
 {
     public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options)
     {

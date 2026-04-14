@@ -3,7 +3,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Filters;
     using WECOTE_Web_App.Extensions;
-    using WECOTE_Web_App.Models.Enums;
+    using WECOTE_Web_App.BuisnessLogic.Models.Enums;
 
     public class RequireRightAttribute : Attribute, IAuthorizationFilter
     {

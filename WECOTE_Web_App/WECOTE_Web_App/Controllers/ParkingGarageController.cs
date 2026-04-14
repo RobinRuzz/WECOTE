@@ -1,22 +1,20 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using WECOTE_Web_App.Data;
+using BuisnessLogic.Services;
 
 [Authorize]
 public class ParkingGarageController : Controller
 {
-    private readonly ApplicationDbContext dbContext;
+    private readonly ParkingGarageService _parkingGarageService;
 
-    // DIESER TEIL FEHLT:
-    public ParkingGarageController(ApplicationDbContext context)
+    public ParkingGarageController(ParkingGarageService parkingGarageService)
     {
-        dbContext = context;
+        _parkingGarageService = parkingGarageService;
     }
 
     public IActionResult Index()
     {
-        // Jetzt ist dbContext nicht mehr null!
-        var parkingGarages = dbContext.ParkingGarages.ToList();
+        var parkingGarages = _parkingGarageService.GetAllParkingGarages();
         return View(parkingGarages);
     }
 }

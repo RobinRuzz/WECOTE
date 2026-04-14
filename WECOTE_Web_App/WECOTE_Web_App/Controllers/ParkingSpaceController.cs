@@ -1,21 +1,20 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using WECOTE_Web_App.Data;
+﻿using BuisnessLogic.Services;
+using Microsoft.AspNetCore.Mvc;
 
 public class ParkingSpaceController : Controller
 {
-    private readonly ApplicationDbContext _context;
+    private readonly ParkingSpaceService parkingSpaceService;
 
-    public ParkingSpaceController(ApplicationDbContext context)
+
+    public ParkingSpaceController(ParkingSpaceService parkingSpaceService)
     {
-        _context = context;
+        this.parkingSpaceService = parkingSpaceService;
     }
 
     public IActionResult Index(Guid garageId) // Der Parameter-Name muss übereinstimmen!
     {
         // Wir filtern die Parkplätze nach der GarageId
-        var spaces = _context.ParkingSpaces
-                             .Where(s => s.ParkingGarageId == garageId)
-                             .ToList();
+        var spaces = parkingSpaceService.GetParkingSpaces(garageId);
 
         return View(spaces);
     }

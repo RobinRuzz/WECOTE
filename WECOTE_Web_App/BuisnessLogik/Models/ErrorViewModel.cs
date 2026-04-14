@@ -1,4 +1,4 @@
-namespace WECOTE_Web_App.Models
+namespace BuisnessLogic.Models
 {
     public class ErrorViewModel
     {

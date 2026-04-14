@@ -1,6 +1,7 @@
-﻿using WECOTE_Web_App.Models.Enums;
+﻿using WECOTE_Web_App.BuisnessLogic.Models.Enums;
+using WECOTE_Web_App.BuisnessLogic.Models.ParkingGarage;
 
-namespace WECOTE_Web_App.Models
+namespace WECOTE_Web_App.BuisnessLogic.Models.ParkingSpace
 {
     public class ParkingSpaceModel
     {

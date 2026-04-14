@@ -27,7 +27,7 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="ParkingGarage" asp-action="Index">Privacy</a>
                         </li>
-                        @if (User.HasRight(WECOTE_Web_App.Models.Enums.Right.Administrator))
+                        @if (User.HasRight(WECOTE_Web_App.BuisnessLogic.Models.Enums.Right.Administrator))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Parkplatz Admin" asp-action="Privacy">Privacy</a>

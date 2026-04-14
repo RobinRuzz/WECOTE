@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore.Migrations;
 using System;
 
-namespace WECOTE_Web_App.Data.Migrations
+namespace BuisnessLogic.Data.Migrations
 {
     public partial class CreateIdentitySchema : Migration
     {
