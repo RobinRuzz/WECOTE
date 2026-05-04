@@ -21,7 +21,7 @@ namespace BuisnessLogic.Data.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    Name = table.Column<string>(type: "text", nullable: false)
                 },
                 constraints: table => { table.PrimaryKey("PK_ParkingGarages", x => x.Id); });
 
