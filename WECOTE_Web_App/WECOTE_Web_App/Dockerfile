@@ -28,8 +28,8 @@ RUN dotnet publish "WECOTE_Web_App.Api.csproj" -c $BUILD_CONFIGURATION -o /app/p
 
 FROM base AS final
 WORKDIR /app
-COPY --from=publish /app/publish .
-RUN chown -R appuser:appuser /app
+# Kopiere publish output mit Berechtigungen für appuser
+COPY --chown=appuser:appuser --from=publish /app/publish .
 USER appuser
 
 ENTRYPOINT ["dotnet", "WECOTE_Web_App.Api.dll"]
