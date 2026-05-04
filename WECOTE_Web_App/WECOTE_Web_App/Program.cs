@@ -9,9 +9,30 @@ using BuisnessLogic.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-var connectionString = builder.Environment.IsProduction()
-    ? Environment.GetEnvironmentVariable("DATABASE_URL") ?? throw new InvalidOperationException("DATABASE_URL environment variable not found.")
-    : builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+string connectionString;
+
+if (builder.Environment.IsProduction())
+{
+    // Wir prüfen beide gängigen Präfixe (PG... und POSTGRES_...)
+    var host = Environment.GetEnvironmentVariable("PGHOST") ?? Environment.GetEnvironmentVariable("POSTGRES_HOST");
+    var port = Environment.GetEnvironmentVariable("PGPORT") ?? Environment.GetEnvironmentVariable("POSTGRES_PORT");
+    var database = Environment.GetEnvironmentVariable("PGDATABASE") ?? Environment.GetEnvironmentVariable("POSTGRES_DB");
+    var user = Environment.GetEnvironmentVariable("PGUSER") ?? Environment.GetEnvironmentVariable("POSTGRES_USER");
+    var password = Environment.GetEnvironmentVariable("PGPASSWORD") ?? Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
+
+    if (string.IsNullOrEmpty(host))
+    {
+        // Debug-Hilfe: Wenn es kracht, wissen wir genau, warum
+        throw new InvalidOperationException("Datenbank-Variablen fehlen! Prüfe in Railway, ob PGHOST oder POSTGRES_HOST gesetzt ist.");
+    }
+
+    connectionString = $"Host={host};Port={port};Database={database};Username={user};Password={password};SSL Mode=Require;Trust Server Certificate=true";
+}
+else
+{
+    connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? throw new InvalidOperationException("Lokal: Connection string 'DefaultConnection' fehlt in appsettings.json.");
+}
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
