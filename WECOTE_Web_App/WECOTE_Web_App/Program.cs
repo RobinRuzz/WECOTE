@@ -46,6 +46,13 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+// Migrations automatisch auf der Datenbank anwenden (auch in Production!)
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
