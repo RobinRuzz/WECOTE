@@ -1,7 +1,8 @@
 # Multi‑stage Dockerfile für .NET 10 (angepasst an Repo-Struktur)
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 ENV DOTNET_RUNNING_IN_CONTAINER=true
-RUN useradd -m -u 1000 appuser || true
+# Erstelle non-root User mit gültiger Shell
+RUN useradd -m -u 1000 -s /bin/bash appuser
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
