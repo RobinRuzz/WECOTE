@@ -20,7 +20,7 @@ namespace BuisnessLogic.Data.Migrations
                 name: "ParkingGarages",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Name = table.Column<string>(type: "text", nullable: false)
                 },
                 constraints: table => { table.PrimaryKey("PK_ParkingGarages", x => x.Id); });
@@ -35,7 +35,7 @@ namespace BuisnessLogic.Data.Migrations
             migrationBuilder.AddColumn<Guid>(
                 name: "ParkingGarageId",
                 table: "ParkingSpaces",
-                type: "uniqueidentifier",
+                type: "uuid",
                 nullable: false,
                 defaultValue: parkinggarageGuid); // Use the real GUID here, not 0000...
 

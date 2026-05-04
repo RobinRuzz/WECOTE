@@ -16,12 +16,12 @@ namespace BuisnessLogic.Data.Migrations
                 name: "ParkingSpaces",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
                     ParkingSpaceState = table.Column<int>(type: "int", nullable: false),
                     ParkingSpaceNumber = table.Column<int>(type: "int", nullable: false),
-                    HasWallBox = table.Column<bool>(type: "bit", nullable: false),
-                    IsHandicapped = table.Column<bool>(type: "bit", nullable: false),
-                    IsSmallSpace = table.Column<bool>(type: "bit", nullable: false)
+                    HasWallBox = table.Column<bool>(type: "boolean", nullable: false),
+                    IsHandicapped = table.Column<bool>(type: "boolean", nullable: false),
+                    IsSmallSpace = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
