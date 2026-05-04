@@ -12,10 +12,10 @@ ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
 # .csproj Dateien kopieren (relativ zum Build‑Context = Repo‑Root)
-COPY ["WECOTE_Web_App/WECOTE_Web_App.Api.csproj", "WECOTE_Web_App/"]
-COPY ["BuisnessLogik/WECOTE_Web_App.BuisnessLogic.csproj", "BuisnessLogik/"]
+COPY ["WECOTE_Web_App/WECOTE_Web_App/WECOTE_Web_App.Api.csproj", "WECOTE_Web_App/"]
+COPY ["WECOTE_Web_App/BuisnessLogik/WECOTE_Web_App.BuisnessLogic.csproj", "BuisnessLogik/"]
 
-RUN dotnet restore "WECOTE_Web_App/WECOTE_Web_App.Api.csproj"
+RUN dotnet restore "WECOTE_Web_App/WECOTE_Web_App/WECOTE_Web_App.Api.csproj"
 
 # gesamten Quellcode kopieren
 COPY . .
