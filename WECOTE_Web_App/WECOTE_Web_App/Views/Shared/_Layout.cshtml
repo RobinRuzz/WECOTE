@@ -25,12 +25,12 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="ParkingGarage" asp-action="Index">Privacy</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="ParkingGarage" asp-action="Index">Parkhäuser</a>
                         </li>
                         @if (User.HasRight(WECOTE_Web_App.BuisnessLogic.Models.Enums.Right.Administrator))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Parkplatz Admin" asp-action="Privacy">Privacy</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Parkplatz Admin" asp-action="Privacy">Admin</a>
                             </li>
 
                         }
