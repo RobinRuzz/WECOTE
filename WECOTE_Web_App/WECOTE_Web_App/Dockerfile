@@ -1,30 +1,37 @@
-# Unter https://aka.ms/customizecontainer erfahren Sie, wie Sie Ihren Debugcontainer anpassen und wie Visual Studio dieses Dockerfile verwendet, um Ihre Images für ein schnelleres Debuggen zu erstellen.
-
-# Diese Stufe wird verwendet, wenn sie von VS im Schnellmodus ausgeführt wird (Standardeinstellung für Debugkonfiguration).
+# Multi‑stage Dockerfile für .NET 10 (angepasst an Repo-Struktur)
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-USER $APP_UID
+ENV DOTNET_RUNNING_IN_CONTAINER=true
+# Erzeuge non-root User, aber wechsle erst am Ende in final stage
+RUN useradd -m -u 1000 appuser || true
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
 
-
-# Diese Stufe wird zum Erstellen des Dienstprojekts verwendet.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["WECOTE_Web_App/WECOTE_Web_App.csproj", "WECOTE_Web_App/"]
-RUN dotnet restore "./WECOTE_Web_App/WECOTE_Web_App.csproj"
-COPY . .
-WORKDIR "/src/WECOTE_Web_App"
-RUN dotnet build "./WECOTE_Web_App.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
-# Diese Stufe wird verwendet, um das Dienstprojekt zu veröffentlichen, das in die letzte Phase kopiert werden soll.
+# Copy only project files needed für restore (relativ zum Build‑Context = Repo‑Root)
+COPY ["WECOTE_Web_App/WECOTE_Web_App.csproj", "WECOTE_Web_App/"]
+COPY ["BuisnessLogik/BuisnessLogik.csproj", "BuisnessLogik/"]
+
+RUN dotnet restore "WECOTE_Web_App/WECOTE_Web_App.csproj"
+
+# Copy remaining sources
+COPY . .
+
+WORKDIR "/src/WECOTE_Web_App"
+RUN dotnet build "WECOTE_Web_App.csproj" -c $BUILD_CONFIGURATION -o /app/build
+
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./WECOTE_Web_App.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "WECOTE_Web_App.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
-# Diese Stufe wird in der Produktion oder bei Ausführung von VS im regulären Modus verwendet (Standard, wenn die Debugkonfiguration nicht verwendet wird).
 FROM base AS final
 WORKDIR /app
+# Kopiere publish output (wird als root ausgeführt) und setze Rechte
 COPY --from=publish /app/publish .
+RUN chown -R appuser:appuser /app
+USER appuser
+
 ENTRYPOINT ["dotnet", "WECOTE_Web_App.dll"]
