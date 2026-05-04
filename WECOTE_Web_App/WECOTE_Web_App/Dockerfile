@@ -10,13 +10,13 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
-# Kopiere nur die .csproj-Dateien (relativ zum Build‑Context = Repo-Root)
+# .csproj Dateien kopieren (relativ zum Build‑Context = Repo‑Root)
 COPY ["WECOTE_Web_App/WECOTE_Web_App.csproj", "WECOTE_Web_App/"]
-COPY ["WECOTE_Web_App/BuisnessLogik/BuisnessLogik.csproj", "WECOTE_Web_App/BuisnessLogik/"]
+COPY ["BuisnessLogik/BuisnessLogik.csproj", "BuisnessLogik/"]
 
 RUN dotnet restore "WECOTE_Web_App/WECOTE_Web_App.csproj"
 
-# kompletten Quellcode kopieren
+# gesamten Quellcode kopieren
 COPY . .
 
 WORKDIR "/src/WECOTE_Web_App"
