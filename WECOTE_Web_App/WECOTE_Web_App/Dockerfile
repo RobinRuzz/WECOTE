@@ -11,8 +11,8 @@ ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
 # .csproj Dateien kopieren (relativ zum Build‑Context = Repo‑Root)
-COPY ["WECOTE_Web_App/WECOTE_Web_App.csproj", "WECOTE_Web_App/"]
-COPY ["BuisnessLogik/BuisnessLogik.csproj", "BuisnessLogik/"]
+COPY ["WECOTE_Web_App/WECOTE_Web_App.Api.csproj", "WECOTE_Web_App/"]
+COPY ["BuisnessLogik/WECOTE_Web_App.BuisnessLogic.csproj", "BuisnessLogik/"]
 
 RUN dotnet restore "WECOTE_Web_App/WECOTE_Web_App.csproj"
 
@@ -20,11 +20,11 @@ RUN dotnet restore "WECOTE_Web_App/WECOTE_Web_App.csproj"
 COPY . .
 
 WORKDIR "/src/WECOTE_Web_App"
-RUN dotnet build "WECOTE_Web_App.csproj" -c $BUILD_CONFIGURATION -o /app/build
+RUN dotnet build "WECOTE_Web_App.Api.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "WECOTE_Web_App.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "WECOTE_Web_App.Api.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
@@ -32,4 +32,4 @@ COPY --from=publish /app/publish .
 RUN chown -R appuser:appuser /app
 USER appuser
 
-ENTRYPOINT ["dotnet", "WECOTE_Web_App.dll"]
+ENTRYPOINT ["dotnet", "WECOTE_Web_App.Api.dll"]
