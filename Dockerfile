@@ -2,9 +2,14 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 ENV DOTNET_RUNNING_IN_CONTAINER=true
 
-# --- FIX: Installation der Kerberos-Bibliothek für PostgreSQL/Npgsql ---
+# --- FIX: Installation mit Retry-Logik gegen Netzwerk-Timeouts ---
 USER root
-RUN apt-get update && apt-get install -y libgssapi-krb5-2 && rm -rf /var/lib/apt/lists/*
+RUN for i in 1 2 3 4 5; do \
+      apt-get update && break || \
+      (echo "Retry apt-get update: Versuch $i" && sleep 5); \
+    done && \
+    apt-get install -y libgssapi-krb5-2 && \
+    rm -rf /var/lib/apt/lists/*
 
 # Erstelle non-root User
 RUN useradd -m -s /bin/bash appuser
