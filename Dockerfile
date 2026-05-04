@@ -31,6 +31,9 @@ FROM base AS final
 WORKDIR /app
 # Kopiere publish output mit Berechtigungen für appuser
 COPY --chown=appuser:appuser --from=publish /app/publish .
+# Kopiere appsettings.Production.json
+COPY --chown=appuser:appuser "WECOTE_Web_App/appsettings.Production.json" .
 USER appuser
+
 
 ENTRYPOINT ["dotnet", "WECOTE_Web_App.Api.dll"]
