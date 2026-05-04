@@ -100,7 +100,7 @@ namespace BuisnessLogic.Data.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<DateTimeOffset?>("LockoutEnd")
-                        .HasColumnType("DateTimeOffset");
+                        ;
 
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
