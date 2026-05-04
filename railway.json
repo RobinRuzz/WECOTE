@@ -1,6 +1,8 @@
+# Im Repo-Root (C:\Users\robin\source\repos\WECOTE\)
+@'
 {
   "build": {
-    "builder": "dockerfile",
-    "dockerfile": "WECOTE_Web_App/WECOTE_Web_App/Dockerfile"
+    "builder": "dockerfile"
   }
 }
+'@ | Out-File -Encoding UTF8 railway.json
