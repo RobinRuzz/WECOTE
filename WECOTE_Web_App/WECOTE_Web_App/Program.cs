@@ -1,10 +1,11 @@
+using BuisnessLogic.Data;
+using BuisnessLogic.Services;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Builder;
-using NSwag.AspNetCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
-using BuisnessLogic.Services;
-using BuisnessLogic.Data;
+using NSwag.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,6 +47,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         // SQL Server für Development
         options.UseSqlServer(connectionString);
     }
+
+    options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
 });
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();

@@ -1,7 +1,12 @@
-# Multi‑stage Dockerfile für .NET 10 (angepasst an Repo-Struktur)
+# Multi‑stage Dockerfile für .NET 10
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 ENV DOTNET_RUNNING_IN_CONTAINER=true
-# Erstelle non-root User (ohne UID, systemvergabe oder andere UID)
+
+# --- FIX: Installation der Kerberos-Bibliothek für PostgreSQL/Npgsql ---
+USER root
+RUN apt-get update && apt-get install -y libgssapi-krb5-2 && rm -rf /var/lib/apt/lists/*
+
+# Erstelle non-root User
 RUN useradd -m -s /bin/bash appuser
 WORKDIR /app
 EXPOSE 8080
@@ -11,7 +16,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
-# .csproj Dateien kopieren (relativ zum Build‑Context = Repo‑Root)
+# .csproj Dateien kopieren
 COPY ["WECOTE_Web_App/WECOTE_Web_App/WECOTE_Web_App.Api.csproj", "WECOTE_Web_App/"]
 COPY ["WECOTE_Web_App/BuisnessLogik/WECOTE_Web_App.BuisnessLogic.csproj", "BuisnessLogik/"]
 
@@ -29,11 +34,10 @@ RUN dotnet publish "WECOTE_Web_App.Api.csproj" -c $BUILD_CONFIGURATION -o /app/p
 
 FROM base AS final
 WORKDIR /app
-# Kopiere publish output mit Berechtigungen für appuser
+# Kopiere publish output
 COPY --chown=appuser:appuser --from=publish /app/publish .
 # Kopiere appsettings.Production.json
 COPY --chown=appuser:appuser "WECOTE_Web_App/WECOTE_Web_App/appsettings.Production.json" .
 USER appuser
-
 
 ENTRYPOINT ["dotnet", "WECOTE_Web_App.Api.dll"]
