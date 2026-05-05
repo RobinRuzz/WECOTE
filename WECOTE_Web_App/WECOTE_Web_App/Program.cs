@@ -5,13 +5,15 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.HttpOverrides;
 
-var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+var builder = WebApplication.CreateBuilder(args);
+
+// Fix für vorkompilierte Views auf Railway
+if (builder.Environment.IsProduction())
 {
-    Args = args,
-    // Fix für Railway: Stellt sicher, dass Views im /app Ordner gesucht werden
-    ContentRootPath = Directory.GetCurrentDirectory()
-});
+    builder.Environment.ContentRootPath = AppContext.BaseDirectory;
+}
 
 // --- CONNECTION STRING LOGIK ---
 string connectionString;
@@ -23,22 +25,28 @@ if (builder.Environment.IsProduction())
     var user = Environment.GetEnvironmentVariable("PGUSER") ?? Environment.GetEnvironmentVariable("POSTGRES_USER");
     var password = Environment.GetEnvironmentVariable("PGPASSWORD") ?? Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
 
+    if (port == "8080") port = "5432"; // Korrektur, falls Web-Port in DB-Variable gerutscht ist
+
     connectionString = $"Host={host};Port={port};Database={database};Username={user};Password={password};SSL Mode=Require;Trust Server Certificate=true";
 }
 else
 {
     connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-        ?? throw new InvalidOperationException("Connection string 'DefaultConnection' fehlt.");
+        ?? throw new InvalidOperationException("Lokal: Connection string fehlt.");
 }
 
 // --- SERVICES ---
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
-    if (builder.Environment.IsProduction())
-        options.UseNpgsql(connectionString);
-    else
-        options.UseSqlServer(connectionString);
-
+    if (builder.Environment.IsProduction()) options.UseNpgsql(connectionString);
+    else options.UseSqlServer(connectionString);
     options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
 });
 
@@ -53,18 +61,19 @@ builder.Services.AddScoped<ParkingSpaceService>();
 
 var app = builder.Build();
 
-// --- DB MIGRATION ---
+// --- MIDDLEWARE ---
+app.UseForwardedHeaders();
+
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     db.Database.Migrate();
 }
 
-// --- MIDDLEWARE ---
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
-    app.UseHttpsRedirection(); // Nur lokal!
+    app.UseHttpsRedirection();
 }
 else
 {

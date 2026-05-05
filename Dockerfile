@@ -2,7 +2,7 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 ENV DOTNET_RUNNING_IN_CONTAINER=true
 
-# --- FIX: Installation mit Retry-Logik gegen Netzwerk-Timeouts ---
+# --- FIX: Installation der Kerberos-Library für PostgreSQL SSL ---
 USER root
 RUN for i in 1 2 3 4 5; do \
       apt-get update && break || \
@@ -11,42 +11,41 @@ RUN for i in 1 2 3 4 5; do \
     apt-get install -y libgssapi-krb5-2 && \
     rm -rf /var/lib/apt/lists/*
 
-# Erstelle non-root User
+# Erstelle non-root User für mehr Sicherheit
 RUN useradd -m -s /bin/bash appuser
 WORKDIR /app
 EXPOSE 8080
-EXPOSE 8081
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
-# .csproj Dateien kopieren
+# .csproj Dateien kopieren und restore ausführen
 COPY ["WECOTE_Web_App/WECOTE_Web_App/WECOTE_Web_App.Api.csproj", "WECOTE_Web_App/"]
 COPY ["WECOTE_Web_App/BuisnessLogik/WECOTE_Web_App.BuisnessLogic.csproj", "BuisnessLogik/"]
 
 RUN dotnet restore "WECOTE_Web_App/WECOTE_Web_App.Api.csproj"
 
-# gesamten Quellcode kopieren
+# Gesamten Quellcode kopieren
 COPY . .
 
+# Build ausführen
 WORKDIR "/src/WECOTE_Web_App"
 RUN dotnet build "WECOTE_Web_App.Api.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-# Wir gehen in den Ordner, in dem die .csproj liegt
 WORKDIR "/src/WECOTE_Web_App/WECOTE_Web_App"
-# Publish-Befehl: Erzeugt die fertige App inkl. Views-Ordner
+# Publish: Erzeugt die DLLs (Views werden hier standardmäßig einkompiliert)
 RUN dotnet publish "WECOTE_Web_App.Api.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
-# Kopiert alles (DLLs, Views-Ordner, wwwroot) in das finale Image
+# Kopiere alles in das finale Image
 COPY --from=publish /app/publish .
 
-# DEBUG-LOG: Damit wir im Railway-Log sehen, ob der Ordner da ist
-RUN ls -d Views/ && ls Views/Home/
+# Setze Besitzerrechte auf den non-root User
+RUN chown -R appuser:appuser /app
 
 USER appuser
 ENTRYPOINT ["dotnet", "WECOTE_Web_App.Api.dll"]
