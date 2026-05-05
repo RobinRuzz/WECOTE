@@ -5,7 +5,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.AspNetCore.HttpOverrides; // WICHTIG für Proxy-Fix
+using Microsoft.AspNetCore.HttpOverrides;
+
+// --- 0. NETZWERK-FIXES ---
+// Deaktiviert IPv6 für Npgsql, falls es zu Netzwerk-Verzögerungen auf Railway kommt
+AppContext.SetSwitch("Npgsql.EnableIPv6Support", false);
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,14 +18,17 @@ string connectionString;
 if (builder.Environment.IsProduction())
 {
     var host = Environment.GetEnvironmentVariable("PGHOST") ?? Environment.GetEnvironmentVariable("POSTGRES_HOST");
-    var port = Environment.GetEnvironmentVariable("PGPORT") ?? Environment.GetEnvironmentVariable("POSTGRES_PORT");
+    var port = Environment.GetEnvironmentVariable("PGPORT") ?? Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5432";
     var database = Environment.GetEnvironmentVariable("PGDATABASE") ?? Environment.GetEnvironmentVariable("POSTGRES_DB");
     var user = Environment.GetEnvironmentVariable("PGUSER") ?? Environment.GetEnvironmentVariable("POSTGRES_USER");
     var password = Environment.GetEnvironmentVariable("PGPASSWORD") ?? Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
 
+    // SICHERHEIT: Falls Railway fälschlicherweise 8080 in PGPORT injiziert, korrigieren wir das auf den DB-Standard
+    if (port == "8080") port = "5432";
+
     if (string.IsNullOrEmpty(host))
     {
-        throw new InvalidOperationException("Datenbank-Variablen fehlen! Prüfe in Railway, ob PGHOST oder POSTGRES_HOST gesetzt ist.");
+        throw new InvalidOperationException("Datenbank-Variablen fehlen! Prüfe die Railway-Einstellungen.");
     }
 
     connectionString = $"Host={host};Port={port};Database={database};Username={user};Password={password};SSL Mode=Require;Trust Server Certificate=true";
@@ -35,6 +42,7 @@ else
 // --- 2. SERVICES KONFIGURATION ---
 
 // FIX: Forwarded Headers für Railway (Reverse Proxy)
+// Damit die App weiß, dass sie trotz internem Port 8080 eigentlich über HTTPS (443) läuft
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -73,7 +81,7 @@ var app = builder.Build();
 
 // --- 3. MIDDLEWARE PIPELINE ---
 
-// WICHTIG: Muss als ERSTES stehen, damit die App versteht, dass sie hinter HTTPS läuft
+// WICHTIG: Muss ganz oben stehen, um Proxy-Header (HTTPS) korrekt zu verarbeiten
 app.UseForwardedHeaders();
 
 // Automatische Migrationen
@@ -86,15 +94,14 @@ using (var scope = app.Services.CreateScope())
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
-    // HTTPS Redirection nur lokal!
-    app.UseHttpsRedirection();
+    app.UseHttpsRedirection(); // Lokal okay
 }
 else
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
-    // HINWEIS: app.UseHttpsRedirection() wird in Production weggelassen, 
-    // da Railway das SSL-Handling übernimmt.
+    // HINWEIS: In Production KEIN app.UseHttpsRedirection().
+    // Railway terminiert SSL auf dem Proxy. Die App intern läuft auf HTTP.
 }
 
 app.UseStaticFiles();
