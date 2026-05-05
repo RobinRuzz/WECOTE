@@ -35,14 +35,18 @@ RUN dotnet build "WECOTE_Web_App.Api.csproj" -c $BUILD_CONFIGURATION -o /app/bui
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
+# Wir gehen in den Ordner, in dem die .csproj liegt
+WORKDIR "/src/WECOTE_Web_App/WECOTE_Web_App"
+# Publish-Befehl: Erzeugt die fertige App inkl. Views-Ordner
 RUN dotnet publish "WECOTE_Web_App.Api.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
-# Kopiere publish output
-COPY --chown=appuser:appuser --from=publish /app/publish .
-# Kopiere appsettings.Production.json
-COPY --chown=appuser:appuser "WECOTE_Web_App/WECOTE_Web_App/appsettings.Production.json" .
-USER appuser
+# Kopiert alles (DLLs, Views-Ordner, wwwroot) in das finale Image
+COPY --from=publish /app/publish .
 
+# DEBUG-LOG: Damit wir im Railway-Log sehen, ob der Ordner da ist
+RUN ls -d Views/ && ls Views/Home/
+
+USER appuser
 ENTRYPOINT ["dotnet", "WECOTE_Web_App.Api.dll"]
