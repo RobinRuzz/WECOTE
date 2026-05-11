@@ -1,4 +1,5 @@
 ﻿using BuisnessLogic.Data;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -15,10 +16,9 @@ namespace BuisnessLogic.Services
             this._context = _context;
         }
 
-        public List<ParkingSpaceModel> GetParkingSpaces(Guid parkingGarageId)
+        public async Task<List<ParkingSpaceModel>> GetParkingSpaces(Guid parkingGarageId)
         {
-            return _context.ParkingSpaces.Where(parkingSpace => parkingSpace.ParkingGarageId == parkingGarageId)
-            .ToList();
+            return await _context.ParkingSpaces.Where(parkingSpace => parkingSpace.ParkingGarageId == parkingGarageId).ToListAsync();
         }
     }
 }

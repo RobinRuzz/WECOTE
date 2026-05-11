@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using BuisnessLogic.Data;
 using WECOTE_Web_App.BuisnessLogic.Models.ParkingGarage;
+using WECOTE_Web_App.BuisnessLogic.Models.ParkingSpace;
 
 namespace BuisnessLogic.Services
 {
@@ -13,11 +14,37 @@ namespace BuisnessLogic.Services
             _context = context;
         }
 
-        public List<ParkingGarageModel> GetAllParkingGarages()
+        public async Task<List<ParkingGarageModel>> GetAllParkingGarages()
         {
-            return _context.ParkingGarages
+            return await _context.ParkingGarages
                            .Include(pg => pg.ParkingSpaces)
-                           .ToList();
+                           .ToListAsync();
+        }
+
+        public async Task<ParkingGarageModel> GetParkingGarageById(Guid id)
+        {
+            return await _context.ParkingGarages
+                           .Include(ps => ps.ParkingSpaces)
+                           .SingleAsync(ps => ps.Id == id);
+        }
+
+        public async Task SaveParkingGarage(ParkingGarageModel model)
+        {
+            // If the Id is empty, it's a new parking garage
+            if (model.Id == Guid.Empty)
+            {
+                // Generate a new Guid for the new record
+                model.Id = Guid.NewGuid();
+                _context.ParkingGarages.Add(model);
+            }
+            else
+            {
+                // It already exists, so we update it
+                _context.ParkingGarages.Update(model);
+            }
+
+            // Save changes to the database
+            await _context.SaveChangesAsync();
         }
     }
 }

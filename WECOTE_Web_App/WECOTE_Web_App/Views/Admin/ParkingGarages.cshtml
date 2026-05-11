@@ -1,0 +1,28 @@
+﻿@model List<ParkingGarageModel>
+<h2>Parkhäuser verwalten</h2>
+
+<a asp-action="EditParkingGarage"
+       asp-controller="Admin"
+       asp-route-id="null"
+       class="btn btn-primary btn-sm">
+    Erstellen
+</a>
+<br />
+
+@foreach (ParkingGarageModel parkingGarageModel in Model)
+{
+    <!-- Flexbox hinzugefügt, damit Text und Button schön nebeneinander stehen -->
+    <div style="margin-bottom: 10px; border-bottom: 1px solid #ccc; padding: 5px; display: flex; justify-content: space-between; align-items: center;">
+        
+        <strong>@parkingGarageModel.Name</strong>
+        
+        <!-- Der Edit-Button -->
+        <a asp-action="EditParkingGarage"
+               asp-controller="Admin"
+               asp-route-id="@parkingGarageModel.Id"
+               class="btn btn-primary btn-sm">
+            Bearbeiten
+        </a>
+        
+    </div>
+}
