@@ -11,10 +11,10 @@ public class ParkingSpaceController : Controller
         this.parkingSpaceService = parkingSpaceService;
     }
 
-    public IActionResult Index(Guid garageId) // Der Parameter-Name muss übereinstimmen!
+    public async Task<IActionResult> Index(Guid garageId) // Der Parameter-Name muss übereinstimmen!
     {
         // Wir filtern die Parkplätze nach der GarageId
-        var spaces = parkingSpaceService.GetParkingSpaces(garageId);
+        var spaces = await parkingSpaceService.GetParkingSpaces(garageId);
 
         return View(spaces);
     }

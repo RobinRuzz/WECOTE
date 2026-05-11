@@ -1,0 +1,58 @@
+﻿@using WECOTE_Web_App.BuisnessLogic.Models.Enums
+@model List<ParkingGarageModel>
+
+<style>
+    /* Grundzustand der Box: Hier definieren wir, dass Änderungen weich animiert werden */
+    .entry-hover {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, background-color 0.2s ease-in-out;
+    }
+
+        /* Zustand, wenn die Maus darüber schwebt */
+        .entry-hover:hover {
+            background-color: #f8f9fa !important; /* Leicht grauer Hintergrund */
+            cursor: pointer; /* Zeigt die Klick-Hand */
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15) !important; /* Etwas größerer, weicherer Schatten */
+            transform: translateY(-4px); /* Hebt die Box um 4 Pixel nach oben an */
+        }
+</style>
+
+<h2>Parkplatz buchen</h2>
+<br />
+<h4>Wählen Sie ein Parkhaus aus:</h4>
+
+@foreach (var parkingGarage in Model)
+{
+    var freeSpaces = parkingGarage.ParkingSpaces.Where(ps => ps.ParkingSpaceState == ParkingSpaceState.Free);
+    var totalSpaces = parkingGarage.ParkingSpaces.Count;
+
+    <div class="d-flex align-items-center mb-3">
+
+        <a asp-controller="Booking"
+               asp-action="Create"
+               asp-route-id="@parkingGarage.Id"
+               class="text-decoration-none text-dark flex-grow-1">
+
+            <div class="border border-dark rounded p-2 px-3 d-flex justify-content-between align-items-center bg-white entry-hover">
+                <div class="fw-normal" style="font-size: 1.1rem;">
+                    @parkingGarage.Name
+                </div>
+                <div class="d-flex align-items-center gap-4">
+                    <div>
+                        @freeSpaces.Count()/@totalSpaces Plätze
+                    </div>
+                
+                    <div class="d-flex align-items-center gap-1">
+                        @freeSpaces.Count(ps => ps.HasWallBox) <i class="bi bi-ev-front fs-5"></i>
+                    </div>
+                
+                    <div class="d-flex align-items-center gap-1">
+                        @freeSpaces.Count(ps => ps.IsHandicapped) <i class="bi bi-person-wheelchair fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </a> <div class="ms-3 text-dark" title="Weitere Informationen zu @parkingGarage.Name">
+        <i class="bi bi-info-circle-fill" style="font-size: 1.8rem; cursor: help;"></i>
+    </div>
+        
+</div>
+}

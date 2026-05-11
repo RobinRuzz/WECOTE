@@ -12,9 +12,11 @@ public class ParkingGarageController : Controller
         _parkingGarageService = parkingGarageService;
     }
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        var parkingGarages = _parkingGarageService.GetAllParkingGarages();
+        var parkingGarages = await _parkingGarageService.GetAllParkingGarages();
         return View(parkingGarages);
     }
+
+
 }
