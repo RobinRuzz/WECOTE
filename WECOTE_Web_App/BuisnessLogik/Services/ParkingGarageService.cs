@@ -18,6 +18,7 @@ namespace BuisnessLogic.Services
         {
             return await _context.ParkingGarages
                            .Include(pg => pg.ParkingSpaces)
+                           .ThenInclude(ps => ps.Bookings)
                            .ToListAsync();
         }
 

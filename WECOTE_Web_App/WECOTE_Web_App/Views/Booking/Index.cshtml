@@ -22,13 +22,15 @@
 
 @foreach (var parkingGarage in Model)
 {
-    var freeSpaces = parkingGarage.ParkingSpaces.Where(ps => ps.ParkingSpaceState == ParkingSpaceState.Free);
+    var now = DateTime.Now;
+    var freeSpaces = parkingGarage.ParkingSpaces.Where(ps =>
+        !ps.Bookings.Any(booking => booking.Start <= now && booking.End >= now));   
     var totalSpaces = parkingGarage.ParkingSpaces.Count;
 
     <div class="d-flex align-items-center mb-3">
 
         <a asp-controller="Booking"
-               asp-action="Create"
+               asp-action="CreateBooking"
                asp-route-id="@parkingGarage.Id"
                class="text-decoration-none text-dark flex-grow-1">
 

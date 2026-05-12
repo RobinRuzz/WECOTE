@@ -1,0 +1,30 @@
+﻿@using WECOTE_Web_App.BuisnessLogic.Models.Booking
+@model List<BookingModel>
+
+<h2>Meine Buchungen</h2>
+
+<table class="table table-hover border border-dark">
+    <thead class="bg-light">
+        <tr>
+            <th>Parkhaus</th>
+            <th>Von</th>
+            <th>Bis</th>
+            <th>Status</th>
+            <th>Aktion</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var b in Model)
+        {
+            <tr>
+                <td>@b.ParkingSpace.ParkingGarage.Name</td>
+                <td>@b.Start.ToString("g")</td>
+                <td>@b.End.ToString("g")</td>
+                <td><span class="badge bg-success">Bestätigt</span></td>
+                <td>
+                    <button class="btn btn-sm btn-outline-danger">Stornieren</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

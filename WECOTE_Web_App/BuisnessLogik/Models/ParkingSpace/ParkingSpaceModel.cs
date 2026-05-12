@@ -1,4 +1,5 @@
-﻿using WECOTE_Web_App.BuisnessLogic.Models.Enums;
+﻿using WECOTE_Web_App.BuisnessLogic.Models.Booking;
+using WECOTE_Web_App.BuisnessLogic.Models.Enums;
 using WECOTE_Web_App.BuisnessLogic.Models.ParkingGarage;
 
 namespace WECOTE_Web_App.BuisnessLogic.Models.ParkingSpace
@@ -20,6 +21,8 @@ namespace WECOTE_Web_App.BuisnessLogic.Models.ParkingSpace
         public Guid ParkingGarageId { get; set; }
 
         public ParkingGarageModel ParkingGarage { get; set; } = null!;
+
+        public List<BookingModel> Bookings { get; set; } = new List<BookingModel>();
 
     }
 }

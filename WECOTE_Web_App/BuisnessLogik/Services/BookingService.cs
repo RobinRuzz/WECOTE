@@ -1,0 +1,60 @@
+﻿using BuisnessLogic.Data;
+using BuisnessLogic.Services;
+using Microsoft.EntityFrameworkCore;
+using WECOTE_Web_App.BuisnessLogic.Models.Booking;
+using WECOTE_Web_App.BuisnessLogic.Models.ParkingSpace;
+// ... (deine anderen Usings)
+
+namespace WECOTE_Web_App.BuisnessLogic.Services
+{
+    public class BookingService
+    {
+        private readonly ApplicationDbContext _context;
+        private readonly ParkingSpaceService _parkingSpaceService;
+
+        public BookingService(ApplicationDbContext context, ParkingSpaceService parkingSpaceService)
+        {
+            _context = context;
+            _parkingSpaceService = parkingSpaceService;
+        }
+
+        // Rückgabetyp von Task auf Task<bool> geändert
+        public async Task<bool> CreateBooking(Guid parkingGarageId, string userId, DateTime startTime, DateTime endTime, bool needsHandicapped, bool needsWallbox, bool needsSmallSpace)
+        {
+            ParkingSpaceModel? parkingSpace = await _parkingSpaceService.GetParkingSpace(parkingGarageId, startTime, endTime, needsHandicapped, needsWallbox, needsSmallSpace);
+
+            if (parkingSpace == null)
+            {
+                // Keinen passenden Platz gefunden -> false zurückgeben
+                return false;
+            }
+
+            var booking = new BookingModel
+            {
+                Id = Guid.NewGuid(),
+                ParkingSpaceId = parkingSpace.Id,
+                Start = startTime,
+                End = endTime,
+                UserId = userId
+            };
+
+            parkingSpace.Bookings.Add(booking);
+
+            _context.Bookings.Add(booking);
+            await _context.SaveChangesAsync();
+
+            // Erfolgreich gebucht -> true zurückgeben
+            return true;
+        }
+
+        public async Task<List<BookingModel>> GetBookingsForUser(string userId)
+        {
+            return await _context.Bookings
+                .Include(b => b.ParkingSpace)
+                .ThenInclude(ps => ps.ParkingGarage)
+                .Where(b => b.UserId == userId)
+                .OrderByDescending(b => b.Start)
+                .ToListAsync();
+        }
+    }
+}

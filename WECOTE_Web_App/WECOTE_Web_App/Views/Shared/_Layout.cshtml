@@ -28,10 +28,13 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Booking" asp-action="Index">Parklplatz buchen</a>
                         </li>
-                        @if (User.HasRight(WECOTE_Web_App.BuisnessLogic.Models.Enums.Right.Administrator))
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Booking" asp-action="MyBookings">Meine Buchungen</a>
+                        </li>
+                        @if (User.IsInRole("Administrator"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Parkplatz Admin" asp-action="Privacy">Admin</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Admin" asp-action="ParkingGarages">Admin</a>
                             </li>
                         }
                     </ul>
