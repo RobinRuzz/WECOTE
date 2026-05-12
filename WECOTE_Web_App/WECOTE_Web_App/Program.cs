@@ -46,8 +46,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
-    if (builder.Environment.IsProduction()) options.UseNpgsql(connectionString);
-    else options.UseSqlServer(connectionString);
+    options.UseNpgsql(connectionString);
+   
     options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
 });
 
