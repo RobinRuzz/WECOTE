@@ -36,33 +36,41 @@ namespace WECOTE_Web_App.Api.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(Guid ParkingGarageId, DateTime StartTime, DateTime EndTime, bool NeedsHandicapped, bool NeedsWallbox, bool NeedsSmallSpace)
         {
-            var currentUser = await userManager.GetUserAsync(User);
-            string userId = await userManager.GetUserIdAsync(currentUser!);           // Service aufrufen
-            bool success = await bookingService.CreateBooking(ParkingGarageId, userId, StartTime, EndTime, NeedsHandicapped, NeedsWallbox, NeedsSmallSpace);
+            // 1. SICHERER WEG: Die UserId direkt aus dem Cookie lesen (schützt vor Crashes nach DB-Resets)
+            string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            // Falls der User nicht richtig eingeloggt ist, zum Login schicken
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Redirect("/Identity/Account/Login");
+            }
+
+            // 2. DER POSTGRES-FIX: Dem Datum zwingend den UTC-Stempel aufdrücken!
+            // Npgsql (Postgres) stürzt sofort mit einem 500er Fehler ab, wenn das Datum "Unspecified" ist.
+            DateTime utcStartTime = DateTime.SpecifyKind(StartTime, DateTimeKind.Utc);
+            DateTime utcEndTime = DateTime.SpecifyKind(EndTime, DateTimeKind.Utc);
+
+            // 3. Service aufrufen -> WICHTIG: Wir übergeben jetzt die neuen UTC-Zeiten!
+            bool success = await bookingService.CreateBooking(
+                ParkingGarageId,
+                userId,
+                utcStartTime,
+                utcEndTime,
+                NeedsHandicapped,
+                NeedsWallbox,
+                NeedsSmallSpace
+            );
 
             if (!success)
             {
-                // Fehlermeldung für die View speichern
-                TempData["ErrorMessage"] = "Leider wurde kein Parkplatz gefunden, der Ihren angegebenen Kriterien entspricht.";
-
-                // Zurück zur Buchungsseite leiten, damit der Nutzer die Kriterien ändern kann
+                // Fehlermeldung
+                TempData["ErrorMessage"] = "Leider wurde kein Parkplatz gefunden, der Ihren Kriterien entspricht.";
                 return RedirectToAction("CreateBooking", new { id = ParkingGarageId });
             }
 
-            // Optional: Eine Erfolgsmeldung für die Home-View setzen
+            // Erfolgsmeldung
             TempData["SuccessMessage"] = "Parkplatz erfolgreich gebucht!";
-
-            // Bei Erfolg auf die Home-View umleiten (Controller "Home", Action "Index")
             return RedirectToAction("Index", "Home");
-        }
-
-        // BookingController.cs
-        [Authorize]
-        public async Task<IActionResult> MyBookings()
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var bookings = await bookingService.GetBookingsForUser(userId!);
-            return View(bookings);
         }
     }
 }
