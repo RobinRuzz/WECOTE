@@ -72,5 +72,12 @@ namespace WECOTE_Web_App.Api.Controllers
             TempData["SuccessMessage"] = "Parkplatz erfolgreich gebucht!";
             return RedirectToAction("Index", "Home");
         }
+
+        public async Task<IActionResult> MyBookings()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var bookings = await bookingService.GetBookingsForUser(userId!);
+            return View(bookings);
+        }
     }
 }
