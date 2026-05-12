@@ -20,5 +20,16 @@ namespace BuisnessLogic.Services
         {
             return await _context.ParkingSpaces.Where(parkingSpace => parkingSpace.ParkingGarageId == parkingGarageId).ToListAsync();
         }
+
+        public async Task<ParkingSpaceModel?> GetParkingSpace(Guid parkingGarageId, DateTime startTime, DateTime endTime, bool needsHandicapped, bool needsWallbox, bool needsSmallSpace)
+        {
+            return await _context.ParkingSpaces.Where(parkingSpace => parkingSpace.ParkingGarageId == parkingGarageId &&
+                                                                      parkingSpace.IsHandicapped == needsHandicapped &&
+                                                                      parkingSpace.HasWallBox == needsWallbox &&
+                                                                      parkingSpace.IsSmallSpace == needsSmallSpace &&
+                                                                      !parkingSpace.Bookings.Any(b => b.Start <= endTime && b.End >= startTime))
+                                                .Include(ps => ps.Bookings)
+                                               .FirstOrDefaultAsync();
+        }
     }
 }

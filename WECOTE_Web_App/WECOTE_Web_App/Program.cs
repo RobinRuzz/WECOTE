@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.HttpOverrides;
+using WECOTE_Web_App.BuisnessLogic.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,11 +54,12 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddDefaultIdentity<IdentityUser>(options => {
     options.SignIn.RequireConfirmedAccount = false;
     options.Lockout.AllowedForNewUsers = false;
-}).AddEntityFrameworkStores<ApplicationDbContext>();
+}).AddRoles<IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<ParkingGarageService>();
 builder.Services.AddScoped<ParkingSpaceService>();
+builder.Services.AddScoped<BookingService>();
 
 var app = builder.Build();
 

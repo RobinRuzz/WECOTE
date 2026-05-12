@@ -13,5 +13,7 @@ namespace WECOTE_Web_App.BuisnessLogic.Models.Booking
         public Guid ParkingSpaceId { get; set; }
 
         public ParkingSpaceModel ParkingSpace { get; set; } = null!;
+
+        public string UserId { get; set; } = null!;
     }
 }
