@@ -50,7 +50,7 @@ namespace WECOTE_Web_App.BuisnessLogic.Services
         public async Task<List<BookingModel>> GetBookingsForUser(string userId)
         {
             var now = DateTime.Now;
-            var bookings = _context.Bookings
+            var bookings = await _context.Bookings
                 .Include(b => b.ParkingSpace)
                 .ThenInclude(ps => ps.ParkingGarage)
                 .Where(b => b.UserId == userId)
@@ -58,7 +58,7 @@ namespace WECOTE_Web_App.BuisnessLogic.Services
                 .ToListAsync();
 
 
-            return bookings.Result.Where(b => b.End <= now).ToList();
+            return bookings.Where(b => b.End <= now).ToList();
         }
 
         public async Task<bool> CancelBooking(Guid bookingId, string userId)
