@@ -58,7 +58,7 @@ namespace WECOTE_Web_App.BuisnessLogic.Services
                 .ToListAsync();
 
 
-            return bookings;
+            return bookings.Where(b => b.End >= now).ToList();
         }
 
         public async Task<bool> CancelBooking(Guid bookingId, string userId)
