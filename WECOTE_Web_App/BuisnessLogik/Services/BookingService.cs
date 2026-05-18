@@ -56,5 +56,23 @@ namespace WECOTE_Web_App.BuisnessLogic.Services
                 .OrderByDescending(b => b.Start)
                 .ToListAsync();
         }
+
+        public async Task<bool> CancelBooking(Guid bookingId, string userId)
+        {
+            // Suche die Buchung. Die Bedingung b.UserId == userId ist ein wichtiger
+            // Sicherheitscheck, damit niemand fremde Buchungen löschen kann!
+            var booking = await _context.Bookings
+                .FirstOrDefaultAsync(b => b.Id == bookingId && b.UserId == userId);
+
+            if (booking == null)
+            {
+                return false; // Buchung nicht gefunden oder gehört wem anders
+            }
+
+            _context.Bookings.Remove(booking);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
     }
 }

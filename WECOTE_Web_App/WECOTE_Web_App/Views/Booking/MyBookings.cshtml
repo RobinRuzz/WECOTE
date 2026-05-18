@@ -22,7 +22,11 @@
                 <td>@b.End.ToString("g")</td>
                 <td><span class="badge bg-success">Bestätigt</span></td>
                 <td>
-                    <button class="btn btn-sm btn-outline-danger">Stornieren</button>
+                    <form asp-controller="Booking" asp-action="Cancel" asp-route-id="@b.Id" method="post" class="m-0">
+                        <button type="submit" class="btn btn-sm btn-outline-danger shadow-sm" style="border-radius: 0;" onclick="return confirm('Möchten Sie diese Buchung wirklich stornieren?');">
+                            Stornieren
+                        </button>
+                    </form>
                 </td>
             </tr>
         }
