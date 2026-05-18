@@ -49,12 +49,16 @@ namespace WECOTE_Web_App.BuisnessLogic.Services
 
         public async Task<List<BookingModel>> GetBookingsForUser(string userId)
         {
-            return await _context.Bookings
+            var now = DateTime.Now;
+            var bookings = _context.Bookings
                 .Include(b => b.ParkingSpace)
                 .ThenInclude(ps => ps.ParkingGarage)
-                .Where(b => b.UserId == userId && b.End >= DateTimeOffset.Now)
+                .Where(b => b.UserId == userId)
                 .OrderByDescending(b => b.Start)
                 .ToListAsync();
+
+
+            return bookings.Result.Where(b => b.End >= now).ToList();
         }
 
         public async Task<bool> CancelBooking(Guid bookingId, string userId)
