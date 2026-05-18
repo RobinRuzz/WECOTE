@@ -1,28 +1,46 @@
 ﻿@model List<ParkingGarageModel>
-<h2>Parkhäuser verwalten</h2>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Parkhäuser verwalten</h2>
+    
+    <form asp-action="DeletePastBookings" asp-controller="Admin" method="post" class="m-0"
+          onsubmit="return confirm('Möchten Sie wirklich alle veralteten Buchungen unwiderruflich aus der Datenbank löschen?');">
+        <button type="submit" class="btn btn-danger btn-sm shadow-sm" style="border-radius: 0;">
+            <i class="bi bi-trash-fill me-1"></i> Veraltete Buchungen löschen
+        </button>
+    </form>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success shadow-sm mb-3">
+        <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+    </div>
+}
+@if (TempData["InfoMessage"] != null)
+{
+    <div class="alert alert-info shadow-sm mb-3">
+        <i class="bi bi-info-circle-fill me-2"></i> @TempData["InfoMessage"]
+    </div>
+}
 
 <a asp-action="EditParkingGarage"
        asp-controller="Admin"
        asp-route-id="null"
-       class="btn btn-primary btn-sm">
+       class="btn btn-primary btn-sm mb-3">
     Erstellen
 </a>
-<br />
 
 @foreach (ParkingGarageModel parkingGarageModel in Model)
 {
-    <!-- Flexbox hinzugefügt, damit Text und Button schön nebeneinander stehen -->
     <div style="margin-bottom: 10px; border-bottom: 1px solid #ccc; padding: 5px; display: flex; justify-content: space-between; align-items: center;">
-        
         <strong>@parkingGarageModel.Name</strong>
         
-        <!-- Der Edit-Button -->
         <a asp-action="EditParkingGarage"
                asp-controller="Admin"
                asp-route-id="@parkingGarageModel.Id"
                class="btn btn-primary btn-sm">
             Bearbeiten
         </a>
-        
     </div>
 }

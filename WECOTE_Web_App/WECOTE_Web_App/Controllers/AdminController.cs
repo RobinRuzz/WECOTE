@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using WECOTE_Web_App.Attributes;
 using WECOTE_Web_App.BuisnessLogic.Models.ParkingGarage;
 using WECOTE_Web_App.BuisnessLogic.Models.ParkingSpace;
+using WECOTE_Web_App.BuisnessLogic.Services;
 
 namespace WECOTE_Web_App.Api.Controllers
 {
@@ -10,11 +11,13 @@ namespace WECOTE_Web_App.Api.Controllers
     {
         private readonly ParkingGarageService _parkingGarageService;
         private readonly ParkingSpaceService _parkingSpaceService;
+        private readonly BookingService _bookingService;
 
-        public AdminController(ParkingGarageService parkingGarageService, ParkingSpaceService parkingSpaceService)
+        public AdminController(ParkingGarageService parkingGarageService, ParkingSpaceService parkingSpaceService, BookingService bookingService)
         {
             _parkingGarageService = parkingGarageService;
             _parkingSpaceService = parkingSpaceService;
+            _bookingService = bookingService;
         }
 
         public async Task<IActionResult> ParkingGarages()
@@ -90,6 +93,24 @@ namespace WECOTE_Web_App.Api.Controllers
 
             // Nach dem Speichern leiten wir zurück zum Parkhaus!
             return RedirectToAction(nameof(EditParkingGarage), new { id = model.ParkingGarageId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeletePastBookings()
+        {
+            int count = await _bookingService.DeletePastBookings();
+
+            if (count > 0)
+            {
+                TempData["SuccessMessage"] = $"{count} veraltete Buchung(en) wurden erfolgreich aus der Datenbank gelöscht.";
+            }
+            else
+            {
+                TempData["InfoMessage"] = "Es wurden keine veralteten Buchungen zum Löschen gefunden.";
+            }
+
+            return RedirectToAction(nameof(ParkingGarages));
         }
     }
 }

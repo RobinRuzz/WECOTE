@@ -52,7 +52,7 @@ namespace WECOTE_Web_App.BuisnessLogic.Services
             return await _context.Bookings
                 .Include(b => b.ParkingSpace)
                 .ThenInclude(ps => ps.ParkingGarage)
-                .Where(b => b.UserId == userId)
+                .Where(b => b.UserId == userId && b.End >= DateTime.UtcNow)
                 .OrderByDescending(b => b.Start)
                 .ToListAsync();
         }
@@ -73,6 +73,24 @@ namespace WECOTE_Web_App.BuisnessLogic.Services
             await _context.SaveChangesAsync();
 
             return true;
+        }
+
+        public async Task<int> DeletePastBookings()
+        {
+            // Alle Buchungen holen, die bereits beendet sind
+            var pastBookings = await _context.Bookings
+                .Where(b => b.End < DateTime.UtcNow)
+                .ToListAsync();
+
+            int deletedCount = pastBookings.Count;
+
+            if (deletedCount > 0)
+            {
+                _context.Bookings.RemoveRange(pastBookings);
+                await _context.SaveChangesAsync();
+            }
+
+            return deletedCount;
         }
     }
 }
