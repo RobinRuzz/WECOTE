@@ -72,3 +72,44 @@
 
     </form>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const startInput = document.querySelector('input[name="StartTime"]');
+            const endInput = document.querySelector('input[name="EndTime"]');
+
+            // 1. Verhindern, dass man in der Vergangenheit bucht (Min-Datum auf "Jetzt" setzen)
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            startInput.min = now.toISOString().slice(0, 16);
+
+            // 2. Sobald das Startdatum geändert wird, passen wir das erlaubte Enddatum an
+            startInput.addEventListener('change', function () {
+                if (this.value) {
+                    // Enddatum darf nicht vor Startdatum liegen
+                    endInput.min = this.value;
+
+                    // Maximales Enddatum berechnen (Startdatum + 5 Tage)
+                    let startDate = new Date(this.value);
+                    startDate.setDate(startDate.getDate() + 5);
+                    
+                    // Formatieren für das datetime-local Feld
+                    startDate.setMinutes(startDate.getMinutes() - startDate.getTimezoneOffset());
+                    endInput.max = startDate.toISOString().slice(0, 16);
+
+                    // Falls der Nutzer vorher ein ungültiges Enddatum drin hatte, löschen wir das Feld sicherheitshalber
+                    if(endInput.value) {
+                        let currentEnd = new Date(endInput.value);
+                        let currentStart = new Date(this.value);
+                        let maxEnd = new Date(startDate);
+                        
+                        if (currentEnd <= currentStart || currentEnd > maxEnd) {
+                            endInput.value = '';
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

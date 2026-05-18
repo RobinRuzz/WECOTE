@@ -36,6 +36,12 @@ namespace WECOTE_Web_App.Api.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(Guid ParkingGarageId, DateTime StartTime, DateTime EndTime, bool NeedsHandicapped, bool NeedsWallbox, bool NeedsSmallSpace)
         {
+            if (StartTime < DateTime.Now.AddMinutes(-3))
+            {
+                TempData["ErrorMessage"] = "Das Startdatum darf nicht in der Vergangenheit liegen.";
+                return RedirectToAction("CreateBooking", new { id = ParkingGarageId });
+            }
+
             if (StartTime >= EndTime)
             {
                 TempData["ErrorMessage"] = "Das Startdatum muss zwingend vor dem Enddatum liegen.";
