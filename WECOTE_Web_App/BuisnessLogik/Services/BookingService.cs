@@ -52,7 +52,7 @@ namespace WECOTE_Web_App.BuisnessLogic.Services
             return await _context.Bookings
                 .Include(b => b.ParkingSpace)
                 .ThenInclude(ps => ps.ParkingGarage)
-                .Where(b => b.UserId == userId && b.End >= DateTime.UtcNow)
+                .Where(b => b.UserId == userId && b.End >= DateTime.Now)
                 .OrderByDescending(b => b.Start)
                 .ToListAsync();
         }
