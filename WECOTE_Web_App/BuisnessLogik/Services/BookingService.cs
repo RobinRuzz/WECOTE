@@ -83,7 +83,7 @@ namespace WECOTE_Web_App.BuisnessLogic.Services
         {
             // Alle Buchungen holen, die bereits beendet sind
             var pastBookings = await _context.Bookings
-                .Where(b => b.End < DateTime.UtcNow)
+                .Where(b => b.End < DateTime.UtcNow.AddHours(2))
                 .ToListAsync();
 
             int deletedCount = pastBookings.Count;
