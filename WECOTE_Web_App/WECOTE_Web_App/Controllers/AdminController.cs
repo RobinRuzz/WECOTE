@@ -1,4 +1,5 @@
 ﻿using BuisnessLogic.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WECOTE_Web_App.Attributes;
 using WECOTE_Web_App.BuisnessLogic.Models.ParkingGarage;
@@ -7,6 +8,7 @@ using WECOTE_Web_App.BuisnessLogic.Services;
 
 namespace WECOTE_Web_App.Api.Controllers
 {
+    [Authorize(Roles = "Administrator")]
     public class AdminController : Controller
     {
         private readonly ParkingGarageService _parkingGarageService;
@@ -42,7 +44,6 @@ namespace WECOTE_Web_App.Api.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> SaveParkingGarage(ParkingGarageModel model)
         {
             // 1. Check if the submitted form data is valid
@@ -77,7 +78,6 @@ namespace WECOTE_Web_App.Api.Controllers
 
         // NEU: Parkplatz speichern
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> SaveParkingSpace(ParkingSpaceModel model)
         {
             // Wir ignorieren die Validierung der Navigations-Eigenschaften, da diese beim Speichern nicht aus dem Formular kommen
@@ -96,7 +96,6 @@ namespace WECOTE_Web_App.Api.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeletePastBookings()
         {
             int count = await _bookingService.DeletePastBookings();
