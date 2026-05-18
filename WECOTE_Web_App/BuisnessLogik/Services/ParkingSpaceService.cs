@@ -31,5 +31,25 @@ namespace BuisnessLogic.Services
                                                 .Include(ps => ps.Bookings)
                                                .FirstOrDefaultAsync();
         }
+
+        public async Task<ParkingSpaceModel?> GetParkingSpaceById(Guid id)
+        {
+            return await _context.ParkingSpaces.FindAsync(id);
+        }
+
+        public async Task SaveParkingSpace(ParkingSpaceModel model)
+        {
+            if (model.Id == Guid.Empty)
+            {
+                model.Id = Guid.NewGuid();
+                _context.ParkingSpaces.Add(model);
+            }
+            else
+            {
+                _context.ParkingSpaces.Update(model);
+            }
+
+            await _context.SaveChangesAsync();
+        }
     }
 }

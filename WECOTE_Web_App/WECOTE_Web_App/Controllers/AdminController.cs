@@ -2,16 +2,19 @@
 using Microsoft.AspNetCore.Mvc;
 using WECOTE_Web_App.Attributes;
 using WECOTE_Web_App.BuisnessLogic.Models.ParkingGarage;
+using WECOTE_Web_App.BuisnessLogic.Models.ParkingSpace;
 
 namespace WECOTE_Web_App.Api.Controllers
 {
     public class AdminController : Controller
     {
         private readonly ParkingGarageService _parkingGarageService;
+        private readonly ParkingSpaceService _parkingSpaceService;
 
-        public AdminController(ParkingGarageService parkingGarageService)
+        public AdminController(ParkingGarageService parkingGarageService, ParkingSpaceService parkingSpaceService)
         {
             _parkingGarageService = parkingGarageService;
+            _parkingSpaceService = parkingSpaceService;
         }
 
         public async Task<IActionResult> ParkingGarages()
@@ -52,5 +55,42 @@ namespace WECOTE_Web_App.Api.Controllers
             // 3. Redirect back to the list of parking garages
             return RedirectToAction(nameof(ParkingGarages));
         }
+
+        public async Task<IActionResult> EditParkingSpace(Guid? id, Guid parkingGarageId)
+        {
+            if (id == null)
+            {
+                // Neuer Parkplatz
+                return View("ParkingSpaceDetail", new ParkingSpaceModel { ParkingGarageId = parkingGarageId });
+            }
+
+            var parkingSpace = await _parkingSpaceService.GetParkingSpaceById(id.Value);
+            if (parkingSpace == null)
+            {
+                return NotFound();
+            }
+            return View("ParkingSpaceDetail", parkingSpace);
+        }
+
+        // NEU: Parkplatz speichern
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveParkingSpace(ParkingSpaceModel model)
+        {
+            // Wir ignorieren die Validierung der Navigations-Eigenschaften, da diese beim Speichern nicht aus dem Formular kommen
+            ModelState.Remove("ParkingGarage");
+            ModelState.Remove("Bookings");
+
+            if (!ModelState.IsValid)
+            {
+                return View("ParkingSpaceDetail", model);
+            }
+
+            await _parkingSpaceService.SaveParkingSpace(model);
+
+            // Nach dem Speichern leiten wir zurück zum Parkhaus!
+            return RedirectToAction(nameof(EditParkingGarage), new { id = model.ParkingGarageId });
+        }
     }
 }
+    
