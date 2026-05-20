@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="BuisnessLogik/WECOTE_Web_App.BuisnessLogic.csproj" Id="0ec423e5-2947-4d20-ae1c-48d40b7b232f" />
+  <Project Path="Testing/WECOTE_Testing.csproj" Id="53f5ce79-286d-44f2-a6bd-c73d4c1b8f8c" />
   <Project Path="WECOTE_Web_App/WECOTE_Web_App.Api.csproj" />
 </Solution>
